@@ -4,7 +4,6 @@ import type { Treatment } from '../data/treatments';
 export interface LightAnswers {
     concerns: string[]; // e.g., ['pigmentation', 'acne']
     skinType: string; // 'dry', 'oily', 'sensitive', 'normal'
-    budget: string; // 'economy' | 'standard' | 'premium'
 
     // Dynamic Answers (Optional, populated based on flow)
     pigment_visual?: 'melasma' | 'freckle' | 'pih' | 'dullness'; // Visual Anchor
@@ -20,113 +19,125 @@ export interface LightAnswers {
 export interface RecommendationResult {
     main: Treatment;
     upsell?: Treatment;
-    script: string;
+    package_info?: string;
+    script: string; // The "Sommelier" rationale
 }
 
-// ----------------------------------------------------------------------
-// Logic Implementation
-// ----------------------------------------------------------------------
-
-export function getLightRecommendation(answers: LightAnswers): RecommendationResult {
-    const { concerns, budget, skinType } = answers;
-    const concern = concerns[0] || 'pigmentation'; // Default to first concern
-
-    // Helper to find treatment by ID
-    const getTx = (id: string) => TREATMENTS.find(t => t.id === id);
-
-    let mainTx: Treatment | undefined;
-    let upsellTx: Treatment | undefined;
+export function getLightRecommendation(answers: LightAnswers): RecommendationResult | null {
+    const { concerns } = answers;
+    let mainSku: string | undefined;
+    let upsellSku: string | undefined;
     let script = "";
 
-    // --- Logic based on Concern & Budget ---
-    // Restricted to treatments found in "Treatment Program (26.1.12)" Excel file.
+    // Priority Order: Pigmentation > Acne > Lifting > Redness
 
-    if (concern === 'pigmentation') {
-        if (budget === 'economy') {
-            mainTx = getTx('mono_toning');
-            script = "기본적인 톤 개선을 위해, 합리적인 가격의 모노 토닝을 추천합니다.";
-        } else if (budget === 'standard') {
-            mainTx = getTx('dual_toning');
-            script = "미백 효과를 높이기 위해 비타민 침투가 포함된 듀얼 토닝을 추천합니다.";
-        } else {
-            mainTx = getTx('triple_toning');
-            script = "복합적인 색소 문제 해결을 위해 3가지 레이저를 사용하는 트리플 토닝이 효과적입니다.";
+    // --- MODULE I: PIGMENTATION ---
+    if (concerns.includes('pigmentation')) {
+        // Step 1: Visual Anchor
+        if (answers.pigment_visual === 'melasma' || answers.pigment_visual === 'dullness' || !answers.pigment_visual) {
+            // Melasma path
+            if (answers.skinType === 'dry' || answers.skinType === 'sensitive') {
+                mainSku = '1-3'; // Dual Toning
+                script = "건조한 기미 피부에는 수분과 기미 억제 효과가 동시에 필요한 듀얼 토닝이 적합합니다.";
+            } else {
+                mainSku = '1-5'; // Triple Toning
+                script = "기미는 강한 자극보다 부드럽게 색소를 잘게 부수어 배출시키는 트리플 토닝이 가장 효과적입니다.";
+            }
+            upsellSku = '19-2'; // LDM
+        } else if (answers.pigment_visual === 'freckle') {
+            // Freckle path: Downtime check
+            if (answers.pigment_downtime === 'strict') {
+                // Tape OK -> Blemish Removal
+                mainSku = '2-4'; // Blemish General
+                script = "경계가 뚜렷한 잡티는 확실하게 제거해야 합니다. 듀오덤 부착이 가능하시다면 효과가 가장 확실한 잡티 제거 레이저를 추천드립니다.";
+            } else if (answers.pigment_downtime === 'social') {
+                // Social (Roughness OK) -> Lavieen
+                mainSku = '2-1'; // Lavieen
+                script = "테이프는 부담스럽지만 확실한 효과를 원하신다면, 딱지 없이 톤업이 가능한 라비앙 BB 레이저가 최적입니다. (5~7일간 피부결이 거칠어질 수 있습니다)";
+            } else {
+                // Immediate -> Dual Toning
+                mainSku = '1-3'; // Dual Toning
+                script = "일상생활 지장 없이 서서히 옅어지게 하려면 듀얼 토닝으로 꾸준히 관리하는 것이 좋습니다.";
+            }
+            upsellSku = '16-1'; // Cryo
+        } else if (answers.pigment_visual === 'pih') {
+            mainSku = '4-2'; // Redness + Pigment
+            script = "여드름 자국은 붉은기와 색소가 섞여 있어, 혈관 레이저와 토닝을 결합한 복합 치료가 필요합니다.";
+            upsellSku = '19-2'; // LDM
         }
-        upsellTx = getTx('cryo');
     }
 
-    else if (concern === 'redness') {
-        // Only Synergy & Redness Acne found in allowed list
-        mainTx = getTx('synergy_flush');
-        if (budget === 'economy') {
-            // If economy, maybe recommend simple care or just explain Synergy is best
-            script = "홍조 치료에는 혈관 전용 레이저인 시너지 레이저가 가장 효과적입니다.";
+    // --- MODULE II: ACNE ---
+    else if (concerns.includes('acne')) {
+        if (answers.acne_uv_risk) {
+            // Outdoor / High UV Risk -> Gold PTT
+            mainSku = '5-13'; // Gold PTT
+            script = "야외 활동 계획이 있으시군요. 자외선 부작용 걱정 없는 골드 PTT로 안전하게 여드름 원인을 제거해 드립니다.";
         } else {
-            script = "안면 홍조 개선을 위해 시너지 레이저 시술을 추천해 드립니다.";
+            // Indoor
+            if (answers.acne_value === 'economy') {
+                mainSku = '5-10'; // Mild PDT
+                script = "가성비가 뛰어난 마일드 PDT를 추천합니다. 단, 시술 후 48시간 동안은 자외선 차단에 각별히 신경 써주셔야 합니다.";
+            } else {
+                // Default or Convenience -> Green PDT
+                mainSku = '5-10b'; // Green PDT
+                script = "일상생활과 치료 효과의 균형이 가장 좋은 그린 PDT를 추천합니다. 자외선 영향이 적어 관리가 편안합니다.";
+            }
         }
-        upsellTx = getTx('ldm');
+        upsellSku = '16-1'; // Cryo
     }
 
-    else if (concern === 'acne') {
-        if (budget === 'economy') {
-            mainTx = getTx('mild_pdt');
-            script = "여드름 관리를 처음 시작하신다면, 가성비 좋은 마일드 PDT를 추천합니다.";
-        } else if (budget === 'standard') {
-            mainTx = getTx('green_pdt');
-            script = "일상생활에 지장을 주지 않으면서 여드름을 효과적으로 억제하는 그린 PDT가 적합합니다.";
-        } else {
-            mainTx = getTx('gold_ptt');
-            script = "자외선 걱정 없이 피지선을 선택적으로 파괴하는 프리미엄 골드 PTT를 추천합니다.";
+    // --- MODULE III: LIFTING ---
+    else if (concerns.includes('wrinkles') || concerns.includes('sagging')) {
+        const type = answers.lifting_type || 'sagging';
+
+        if (type === 'sagging') {
+            mainSku = '8-1'; // V-Ro
+            script = "무너진 턱선과 처짐을 개선하기 위해서는 근막층(SMAS)까지 도달하는 브이로 어드밴스가 필요합니다.";
+        } else if (type === 'thin') {
+            mainSku = '8-6'; // Oligio
+            script = "피부가 얇고 잔주름이 고민이시라면, 진피층을 쫀쫀하게 채워주는 올리지오가 정답입니다.";
+        } else if (type === 'fat') {
+            mainSku = '8-21'; // Elsa
+            script = "단순 처짐이 아니라 불필요한 지방이 원인이라면, 지방 분해 효과가 있는 엘사(LSSA) 리프팅이 효과적입니다.";
         }
-        upsellTx = getTx('ldm');
+
+        // Pain Upsell or Booster
+        if (answers.pain_tolerance === 'sensitive') {
+            upsellSku = '11-4'; // Rejuran HB+ (Pain relief)
+        } else {
+            upsellSku = '19-2'; // LDM
+        }
     }
 
-    else if (concern === 'lifting' || concern === 'sagging') {
-        if (budget === 'economy') {
-            mainTx = getTx('v_ro');
-            script = "합리적인 가격으로 처짐과 탄력을 동시에 개선하는 브이로 리프팅을 추천합니다.";
-        } else if (budget === 'standard') {
-            mainTx = getTx('oligio'); // Found in allowed list
-            script = "피부가 얇고 잔주름이 고민이라면, 진피층을 탄탄하게 조여주는 올리지오라 적합합니다.";
+    // --- MODULE IV: REDNESS ---
+    else if (concerns.includes('redness')) {
+        if (concerns.includes('acne')) {
+            mainSku = '4-2'; // Acne Redness
+            script = "여드름과 동반된 붉은기는 염증과 혈관을 동시에 잡아야 합니다.";
         } else {
-            mainTx = getTx('titanium');
-            script = "즉각적인 브라이트닝과 강력한 리프팅 효과를 원하신다면 티타늄 리프팅이 최고의 선택입니다.";
+            mainSku = '4-6'; // Synergy
+            script = "안면 홍조 개선을 위한 혈관 전용 레이저(시너지) 치료를 추천합니다.";
         }
-        upsellTx = getTx('ldm');
-    }
-
-    else if (concern === 'pores') {
-        // Potenza/Fraxis excluded. Use Juvelook or Lavieen.
-        if (budget === 'premium') {
-            mainTx = getTx('juvelook');
-            script = "모공과 흉터를 동시에 개선하고 피부결을 매끄럽게 하는 쥬베룩 볼륨을 추천합니다.";
-        } else {
-            mainTx = getTx('lavieen');
-            script = "늘어난 모공과 거친 피부결을 정돈하는 라비앙 레이저가 효과적입니다.";
-        }
-        upsellTx = getTx('cryo');
-    }
-
-    else if (concern === 'wrinkles') {
-        if (budget === 'premium') {
-            mainTx = getTx('titanium');
-            script = "주름 개선과 리프팅 효과를 동시에 주는 티타늄 리프팅을 추천합니다.";
-        } else {
-            mainTx = getTx('oligio');
-            script = "눈가와 얼굴의 잔주름을 개선하는데 탁월한 올리지오 리프팅을 추천합니다.";
-        }
-        upsellTx = getTx('ldm');
+        upsellSku = '19-2'; // LDM
     }
 
     // Default Fallback
-    if (!mainTx) {
-        mainTx = getTx('mono_toning');
-        script = "피부 본연의 건강을 되찾아주는 기본 토닝 프로그램부터 시작해보세요.";
+    if (!mainSku) {
+        mainSku = '19-2'; // LDM default
+        script = "피부 컨디션 회복을 위한 고보습 재생 관리부터 시작해보세요.";
     }
 
+    // Fetch Objects
+    const mainTreatment = TREATMENTS.find(t => t.sku_id === mainSku || t.id === mainSku);
+    const upsellTreatment = upsellSku ? TREATMENTS.find(t => t.sku_id === upsellSku) : undefined;
+
+    if (!mainTreatment) return null;
+
     return {
-        main: mainTx!,
-        upsell: upsellTx,
+        main: mainTreatment,
+        upsell: upsellTreatment,
+        package_info: "5회 패키지 결제 시 1회당 20% 할인 혜택",
         script
     };
 }

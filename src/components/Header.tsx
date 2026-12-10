@@ -20,18 +20,18 @@ export default function Header() {
                 <Link href={`/${locale}`} className="flex items-center gap-3 group">
                     <div className="relative h-10 w-10 md:h-12 md:w-12 overflow-hidden rounded-full border border-slate-100 shadow-sm group-hover:shadow-md transition-shadow duration-300">
                         <Image
-                            src="/logo.jpg"
-                            alt="Seoul Dermatology Logo"
+                            src="/seoul_n_derma_mark.png"
+                            alt="Seoul N Dermatologic Clinic Logo"
                             fill
                             className="object-cover"
                         />
                     </div>
                     <div className="flex flex-col">
                         <span className="text-lg md:text-xl font-bold text-slate-900 tracking-tight group-hover:text-slate-700 transition-colors">
-                            서울피부과의원
+                            서울엔피부과의원
                         </span>
                         <span className="text-[10px] md:text-xs text-slate-500 uppercase tracking-widest font-medium">
-                            Seoul Dermatology
+                            Seoul N Dermatologic Clinic
                         </span>
                     </div>
                 </Link>

@@ -3,10 +3,10 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-// import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Treatment } from '@/lib/data/treatments';
 import Link from 'next/link';
-import { Loader2, CheckCircle } from 'lucide-react';
+import { Loader2, CheckCircle, ArrowRight } from 'lucide-react';
 import { getSurveyResult } from './actions';
 
 import Image from 'next/image';
@@ -209,6 +209,8 @@ function ResultsContent() {
 
                                         <div className="mt-auto space-y-4 pt-6 border-t border-[#F5F5F5]">
                                             <div className="flex justify-between items-baseline group-hover:text-[#BFA181] transition-colors duration-300">
+                                                <span className="text-xs font-bold text-[#999] uppercase tracking-widest">{t('price_label')}</span>
+                                                <span className="text-xl font-medium text-[#1C1C1C]">{treatment.price}</span>
                                             </div>
                                             <div className="flex justify-between items-baseline">
                                                 <span className="text-xs font-bold text-[#999] uppercase tracking-widest">{t('downtime_label')}</span>

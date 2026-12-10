@@ -18,7 +18,7 @@ export default async function LightModeLayout({
                 <Link href={`/${locale}`} className="mr-4">
                     <ArrowLeft className="w-6 h-6 text-slate-800" />
                 </Link>
-                <span className="font-bold text-slate-900 text-lg">Seoul Skin Light</span>
+                <span className="font-bold text-slate-900 text-lg">서울엔피부과의원 라이트 문진</span>
             </header>
             <main className="max-w-md mx-auto">
                 {children}

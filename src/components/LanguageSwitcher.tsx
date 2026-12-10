@@ -32,27 +32,24 @@ export default function LanguageSwitcher() {
     };
 
     return (
-        <div className="absolute top-4 right-4 z-50">
+        <div className="language-switcher">
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button
                         variant="outline"
                         size="icon"
-                        className="w-12 h-12 rounded-full shadow-lg bg-white/90 backdrop-blur-sm border-slate-200 hover:bg-slate-100 transition-all hover:scale-105"
+                        className="language-switcher-button"
                     >
-                        <Globe className="h-6 w-6 text-slate-700" />
-                        <span className="sr-only">Select Language</span>
+                        <Globe className="language-switcher-icon" />
+                        <span className="language-switcher-label">Select Language</span>
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[200px] bg-white/95 backdrop-blur-md border-slate-200 shadow-xl rounded-xl p-2">
+                <DropdownMenuContent align="end" className="language-switcher-menu">
                     {languages.map((lang) => (
                         <DropdownMenuItem
                             key={lang.code}
                             onClick={() => handleLanguageChange(lang.code)}
-                            className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${currentLocale === lang.code
-                                    ? "bg-blue-50 text-blue-700 font-bold"
-                                    : "text-slate-700 hover:bg-slate-100"
-                                }`}
+                            className={`language-switcher-item ${currentLocale === lang.code ? "is-active" : ""}`}
                         >
                             <span className="text-lg">{lang.label}</span>
                         </DropdownMenuItem>

@@ -1,12 +1,13 @@
 {
     "Brand": {
-        "name": "서울피부과",
+        "name": "서울엔피부과의원",
         "app_name": "스마트 컨설트",
         "guest_mode": "게스트 모드"
     },
     "Index": {
-        "title": "안티그래비티 클리닉에 오신 것을 환영합니다",
+        "title": "서울엔피부과의원 Skin Analysis System",
         "welcome": "AI 기반 피부 분석 시스템으로 피부과의 미래를 경험하세요.",
+        "hero_description": "서울엔피부과의원에서 AI 피부 분석을 통해 나에게 맞는 시술 방향과 추천 솔루션을 빠르게 확인해보세요.",
         "start_button": "상담 시작하기",
         "consultation_button": "상담 시작하기",
         "staff_button": "직원 로그인",
@@ -14,7 +15,6 @@
         "ai_evaluation": "AI 기반 정밀 분석",
         "hero_title_1": "프리미엄 피부",
         "hero_title_2": "정밀 진단",
-        "hero_description": "AI 기반 피부 분석 시스템으로 피부과 전문의 수준의 정밀 진단을 경험해보세요.",
         "card_consultation_title": "새로운 상담 시작",
         "card_consultation_desc": "AI 설문조사로 피부 분석을 시작해보세요.",
         "card_consultation_action": "지금 시작하기",
@@ -91,7 +91,7 @@
             }
         },
         "q_budget": {
-            "title": "1회 시술 책정 예산은?",
+            "title": "1회 시술 희망 예산은?",
             "options": {
                 "economy": "20만원 미만",
                 "standard": "20만원 ~ 40만원",
@@ -184,7 +184,6 @@
         "phone_label": "전화번호",
         "phone_placeholder": "예: 010-0000-0000",
         "start_button": "분석 시작",
-        "next_button": "다음 단계",
         "concerns": {
             "label": "피부 고민 (최대 3개 선택)",
             "pigmentation": "기미 / 잡티",
@@ -208,7 +207,7 @@
             "normal_desc": "유수분 밸런스가 좋음"
         },
         "budget": {
-            "label": "책정 예산",
+            "label": "희망 예산",
             "placeholder": "예산을 선택하세요",
             "economy": "실속형 (20만원 미만)",
             "standard": "표준형 (20~40만원)",

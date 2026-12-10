@@ -16,26 +16,26 @@ import { Input } from '@/components/ui/input';
 // ----------------------------------------------------------------------
 
 const CONCERN_ITEMS = [
-    { id: 'pigmentation', icon: '✨', color: 'from-amber-200 to-yellow-400' },
-    { id: 'acne', icon: '🔴', color: 'from-red-200 to-pink-400' },
-    { id: 'pores', icon: '🕳️', color: 'from-gray-200 to-slate-400' },
-    { id: 'wrinkles', icon: '👵', color: 'from-purple-200 to-violet-400' },
-    { id: 'sagging', icon: '🆙', color: 'from-blue-200 to-indigo-400' },
-    { id: 'redness', icon: '😳', color: 'from-rose-200 to-red-400' }
+    { id: 'pigmentation', icon: 'â¨', color: 'from-amber-200 to-yellow-400' },
+    { id: 'acne', icon: 'ð´', color: 'from-red-200 to-pink-400' },
+    { id: 'pores', icon: 'ð³ï¸', color: 'from-gray-200 to-slate-400' },
+    { id: 'wrinkles', icon: 'ðµ', color: 'from-purple-200 to-violet-400' },
+    { id: 'sagging', icon: 'ð', color: 'from-blue-200 to-indigo-400' },
+    { id: 'redness', icon: 'ð³', color: 'from-rose-200 to-red-400' }
 ];
 
 const SKIN_TYPES = [
-    { id: 'dry', label: 'Dry', emoji: '🌵' },
-    { id: 'oily', label: 'Oily', emoji: '💧' },
-    { id: 'combination', label: 'Combination', emoji: '🌗' },
-    { id: 'sensitive', label: 'Sensitive', emoji: '🌿' },
-    { id: 'normal', label: 'Normal', emoji: '✨' }
+    { id: 'dry', label: 'Dry', emoji: 'ðµ' },
+    { id: 'oily', label: 'Oily', emoji: 'ð§' },
+    { id: 'combination', label: 'Combination', emoji: 'ð' },
+    { id: 'sensitive', label: 'Sensitive', emoji: 'ð¿' },
+    { id: 'normal', label: 'Normal', emoji: 'â¨' }
 ];
 
 const BUDGETS = [
-    { id: 'economy', label: 'Economy', emoji: '💰' },
-    { id: 'standard', label: 'Standard', emoji: '💳' },
-    { id: 'premium', label: 'Premium', emoji: '💎' }
+    { id: 'economy', label: 'Economy', emoji: 'ð°' },
+    { id: 'standard', label: 'Standard', emoji: 'ð³' },
+    { id: 'premium', label: 'Premium', emoji: 'ð' }
 ];
 
 type LightStep = 'checkin' | 'survey' | 'deep_dive' | 'analyzing' | 'result';
@@ -125,19 +125,14 @@ const ProgressBar = ({ step }: { step: LightStep }) => {
 // Main Component
 // ----------------------------------------------------------------------
 
-// ----------------------------------------------------------------------
-// Main Component
-// ----------------------------------------------------------------------
-
 export default function LightConsultationPage() {
-    // 1. Initial step is now 'survey' to skip Check-in
-    const [step, setStep] = useState<LightStep>('survey');
+    const [step, setStep] = useState<LightStep>('checkin');
     const t = useTranslations('LightMode');
     const locale = useLocale();
 
     const [data, setData] = useState<LightAnswers & { name: string, phone: string, budget: string }>({
-        name: 'Guest', // Default values since check-in is skipped
-        phone: '000-0000-0000',
+        name: '',
+        phone: '',
         concerns: [],
         skinType: '',
         budget: '',
@@ -146,9 +141,19 @@ export default function LightConsultationPage() {
     const [result, setResult] = useState<RecommendationResult | null>(null);
 
     const handleNext = async () => {
-        // Logic simplified: Checkin removed, Deep Dive removed. 
-        // Just finish after Survey.
-        handleFinish();
+        if (step === 'checkin') {
+            if (data.name && data.phone) {
+                await createLead({ name: data.name, phone: data.phone });
+                setStep('survey');
+            }
+        } else if (step === 'survey') {
+            if (data.concerns.includes('pigmentation') || data.concerns.includes('acne') ||
+                data.concerns.includes('wrinkles') || data.concerns.includes('sagging')) {
+                setStep('deep_dive');
+            } else {
+                handleFinish();
+            }
+        }
     };
 
     const handleFinish = () => {
@@ -157,6 +162,15 @@ export default function LightConsultationPage() {
         setResult(rec);
         setTimeout(() => { setStep('result'); }, 2500);
     };
+
+    const getDeepDiveModule = () => {
+        if (data.concerns.includes('pigmentation')) return 'pigmentation';
+        if (data.concerns.includes('acne')) return 'acne';
+        if (data.concerns.includes('wrinkles') || data.concerns.includes('sagging')) return 'lifting';
+        return null;
+    };
+
+    const activeModule = step === 'deep_dive' ? getDeepDiveModule() : null;
 
     const getTreatmentName = (rec: any) => {
         if (!rec) return '';
@@ -192,7 +206,7 @@ export default function LightConsultationPage() {
 
                         <div className="mt-12 flex items-center gap-4 text-sm text-indigo-300/60 font-medium uppercase tracking-widest">
                             <div className="h-px w-8 bg-indigo-300/30" />
-                            <span>Powered by CS Derma Logic</span>
+                            <span>Powered by ìì¸ìí¼ë¶ê³¼ìì (Seoul N Dermatologic Clinic)</span>
                         </div>
                     </motion.div>
                 </div>
@@ -211,7 +225,50 @@ export default function LightConsultationPage() {
 
                         <AnimatePresence mode="wait">
 
-                            {/* STEP 1: CHECK-IN (REMOVED / SKIPPED) */}
+                            {/* STEP 1: CHECK-IN */}
+                            {step === 'checkin' && (
+                                <motion.div
+                                    key="checkin"
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -20 }}
+                                    className="space-y-8"
+                                >
+                                    <div className="space-y-4 text-center lg:text-left">
+                                        <span className="text-indigo-600 font-bold uppercase tracking-widest text-xs font-sans">Welcome to ìì¸ìí¼ë¶ê³¼ìì</span>
+                                        <h1 className="text-4xl lg:text-6xl font-medium text-slate-900 tracking-tight font-serif">{t('title')}</h1>
+                                    </div>
+
+                                    <div className="space-y-5 bg-white/50 backdrop-blur-lg p-8 rounded-3xl border border-white/60 shadow-xl">
+                                        <div className="space-y-2">
+                                            <Label className="text-slate-500 font-medium ml-1">ì´ë¦</Label>
+                                            <Input
+                                                placeholder={t('name_placeholder')}
+                                                value={data.name}
+                                                onChange={(e) => setData({ ...data, name: e.target.value })}
+                                                className="h-16 text-xl bg-white/80 border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20 rounded-2xl"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-slate-500 font-medium ml-1">ì°ë½ì²</Label>
+                                            <Input
+                                                placeholder={t('phone_placeholder')}
+                                                value={data.phone}
+                                                onChange={(e) => setData({ ...data, phone: e.target.value })}
+                                                className="h-16 text-xl bg-white/80 border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20 rounded-2xl"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <Button
+                                        className="w-full h-16 text-xl font-bold rounded-2xl bg-slate-900 hover:bg-slate-800 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.01]"
+                                        onClick={handleNext}
+                                        disabled={!data.name || !data.phone}
+                                    >
+                                        {t('start_button')} <ArrowRight className="ml-2 w-6 h-6" />
+                                    </Button>
+                                </motion.div>
+                            )}
 
                             {/* STEP 2: SURVEY */}
                             {step === 'survey' && (
@@ -297,15 +354,168 @@ export default function LightConsultationPage() {
                                         <Button
                                             className="w-full h-16 text-lg font-bold rounded-2xl bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-200"
                                             onClick={handleNext}
-                                            disabled={data.concerns.length === 0 || !data.skinType || !data.budget}
+                                            disabled={data.concerns.length === 0 || !data.skinType}
                                         >
-                                            {t('analyze_button') || 'Analyze Result'} <Sparkles className="ml-2" />
+                                            {t('next_button') || 'Next Step'} <ArrowRight className="ml-2" />
                                         </Button>
                                     </div>
                                 </motion.div>
                             )}
 
-                            {/* Deep Dive Removed */}
+                            {/* STEP 3: DEEP DIVE */}
+                            {step === 'deep_dive' && (
+                                <motion.div
+                                    key="deep_dive"
+                                    initial={{ opacity: 0, x: 50 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    exit={{ opacity: 0, x: -50 }}
+                                    className="space-y-8"
+                                >
+                                    <div className="text-center mb-8">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-4 border border-indigo-100 font-sans">
+                                            <Sparkles size={12} /> AI Deep Analysis
+                                        </span>
+                                        <h2 className="text-3xl font-medium text-slate-900 mb-2 font-serif lg:text-4xl">ìì¸ ì ë° ì§ë¨</h2>
+                                        <p className="text-slate-500 font-sans font-light">ë ì íí ì§ë¨ì ìí´ ì¶ê° ì ë³´ë¥¼ ìë ¥í´ì£¼ì¸ì.</p>
+                                    </div>
+
+                                    {/* MODULE I: Pigmentation */}
+                                    {activeModule === 'pigmentation' && (
+                                        <div className="space-y-8">
+                                            <div className="space-y-4">
+                                                <Label className="text-lg font-medium text-slate-900 font-serif">Q. ê±°ì¸ì ë³´ì¨ì ë ê°ì¥ ë¹ì·í ì¦ìì?</Label>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <ChoiceCard
+                                                        selected={data.pigment_visual === 'melasma'}
+                                                        onClick={() => setData({ ...data, pigment_visual: 'melasma' })}
+                                                        imageUrl="/images/consult/melasma.png"
+                                                    >
+                                                        <span className="font-bold text-base block mb-1">ê¸°ë¯¸ (Melasma)</span>
+                                                        <span className="text-xs text-slate-500 leading-tight block">ë¿ì° ìê°ì²ë¼ ëê² í¼ì§ ê°ì ë°ì </span>
+                                                    </ChoiceCard>
+
+                                                    <ChoiceCard
+                                                        selected={data.pigment_visual === 'freckle'}
+                                                        onClick={() => setData({ ...data, pigment_visual: 'freckle' })}
+                                                        imageUrl="/images/consult/freckles.png"
+                                                    >
+                                                        <span className="font-bold text-base block mb-1">ì£¼ê·¼ê¹¨/ì¡í° (Lentigines)</span>
+                                                        <span className="text-xs text-slate-500 leading-tight block">ê¹¨ìì²ë¼ ê²½ê³ê° ëë ·í ì§í ì </span>
+                                                    </ChoiceCard>
+
+                                                    <ChoiceCard
+                                                        selected={data.pigment_visual === 'pih'}
+                                                        onClick={() => setData({ ...data, pigment_visual: 'pih' })}
+                                                        imageUrl="/images/consult/pih.png"
+                                                    >
+                                                        <span className="font-bold text-base block mb-1">ì¬ëë¦ ìêµ­ (PIH)</span>
+                                                        <span className="text-xs text-slate-500 leading-tight block">ì¼ì¦ í ë¨ì ë¶ê±°ë ê±°ë­í ìêµ­</span>
+                                                    </ChoiceCard>
+
+                                                    <ChoiceCard
+                                                        selected={data.pigment_visual === 'dullness'}
+                                                        onClick={() => setData({ ...data, pigment_visual: 'dullness' })}
+                                                        imageUrl="/images/consult/dullness.png"
+                                                    >
+                                                        <span className="font-bold text-base block mb-1">ì¹ì¹í¨ (Dullness)</span>
+                                                        <span className="text-xs text-slate-500 leading-tight block">ì ì²´ì ì¼ë¡ ì´ë¡ê³  ê³ ë¥´ì§ ëª»í í¤</span>
+                                                    </ChoiceCard>
+                                                </div>
+                                            </div>
+
+                                            {data.pigment_visual === 'freckle' && (
+                                                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-4 pt-6 border-t border-slate-100">
+                                                    <Label className="text-lg font-bold text-slate-900">Q. íë³µ ê¸°ê°(ë¤ì´íì) íì© ë²ì</Label>
+                                                    <div className="grid grid-cols-1 gap-3">
+                                                        <ChoiceCard selected={data.pigment_downtime === 'strict'} onClick={() => setData({ ...data, pigment_downtime: 'strict' })}>
+                                                            <span className="font-bold block text-slate-900">ð©¹ 2ì£¼ê° ëì¤ë¤ ë¶ì°© ê°ë¥ (íì¤í ì ê±°)</span>
+                                                        </ChoiceCard>
+                                                        <ChoiceCard selected={data.pigment_downtime === 'social'} onClick={() => setData({ ...data, pigment_downtime: 'social' })}>
+                                                            <span className="font-bold block text-slate-900">ð íì´í ìì (5~7ì¼ê° ê±°ì¹ í¼ë¶ê²° ê°ì)</span>
+                                                        </ChoiceCard>
+                                                        <ChoiceCard selected={data.pigment_downtime === 'immediate'} onClick={() => setData({ ...data, pigment_downtime: 'immediate' })}>
+                                                            <span className="font-bold block text-slate-900">â¨ ì¦ì ì¼ììí ë³µê· (í° ì ëê²)</span>
+                                                        </ChoiceCard>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* MODULE II: Acne */}
+                                    {activeModule === 'acne' && (
+                                        <div className="space-y-8">
+                                            <div className="space-y-4">
+                                                <Label className="text-lg font-medium text-slate-900 font-serif">Q. ê³¨í, ë±ì°, ì¬í ë± ì¼ì¸ íëì´ ë§ì¼ì ê°ì?</Label>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <ChoiceCard selected={data.acne_uv_risk === true} onClick={() => setData({ ...data, acne_uv_risk: true })} className="text-center block">
+                                                        <Sun className="w-8 h-8 mx-auto mb-3 text-amber-500" />
+                                                        <span className="font-bold block">ë¤, ë§ìµëë¤</span>
+                                                    </ChoiceCard>
+                                                    <ChoiceCard selected={data.acne_uv_risk === false} onClick={() => setData({ ...data, acne_uv_risk: false })} className="text-center block">
+                                                        <Shield className="w-8 h-8 mx-auto mb-3 text-emerald-500" />
+                                                        <span className="font-bold block">ìëì¤ (ì¤ë´ ìì£¼)</span>
+                                                    </ChoiceCard>
+                                                </div>
+                                            </div>
+
+                                            {data.acne_uv_risk === false && (
+                                                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 pt-6 border-t border-slate-100">
+                                                    <Label className="text-lg font-bold text-slate-900">Q. ì í¸íë ì¹ë£ ë°©í¥ì?</Label>
+                                                    <div className="flex gap-4">
+                                                        <ChoiceCard selected={data.acne_value === 'economy'} onClick={() => setData({ ...data, acne_value: 'economy' })} className="flex-1">
+                                                            <div className="text-center">
+                                                                <span className="text-2xl block mb-2">ð°</span>
+                                                                <span className="font-bold block">ê°ì±ë¹</span>
+                                                                <span className="text-xs text-slate-500">ìì¸ì  ì°¨ë¨ íì</span>
+                                                            </div>
+                                                        </ChoiceCard>
+                                                        <ChoiceCard selected={data.acne_value === 'convenience'} onClick={() => setData({ ...data, acne_value: 'convenience' })} className="flex-1">
+                                                            <div className="text-center">
+                                                                <span className="text-2xl block mb-2">â¡</span>
+                                                                <span className="font-bold block">í¸ìì±</span>
+                                                                <span className="text-xs text-slate-500">ê´ë¦¬ í¸í¨</span>
+                                                            </div>
+                                                        </ChoiceCard>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* MODULE III: Lifting */}
+                                    {activeModule === 'lifting' && (
+                                        <div className="space-y-4">
+                                            <Label className="text-lg font-medium text-slate-900 font-serif">Q. ê°ì¥ ê³ ë¯¼ëë ë¸í ì¦ìì?</Label>
+                                            <div className="flex flex-col gap-3">
+                                                <ChoiceCard selected={data.lifting_type === 'sagging'} onClick={() => setData({ ...data, lifting_type: 'sagging' })}>
+                                                    <span className="font-bold block text-lg mb-1">ð½ í±ì  ë¬´ëì§ / ì¬ë¶ë³¼ ì²ì§</span>
+                                                </ChoiceCard>
+                                                <ChoiceCard selected={data.lifting_type === 'thin'} onClick={() => setData({ ...data, lifting_type: 'thin' })}>
+                                                    <span className="font-bold block text-lg mb-1">ðµ ìì£¼ë¦ / í¼ë¶ê° ìê³  í¨ì</span>
+                                                </ChoiceCard>
+                                                <ChoiceCard selected={data.lifting_type === 'fat'} onClick={() => setData({ ...data, lifting_type: 'fat' })}>
+                                                    <span className="font-bold block text-lg mb-1">ð· ì´ì¤í± / ì¼êµ´ ì´ì´ ë§ì</span>
+                                                </ChoiceCard>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div className="pt-8">
+                                        <Button
+                                            className="w-full h-16 text-lg font-bold rounded-2xl bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-200"
+                                            onClick={handleFinish}
+                                            disabled={
+                                                (activeModule === 'pigmentation' && (!data.pigment_visual || (data.pigment_visual === 'freckle' && !data.pigment_downtime))) ||
+                                                (activeModule === 'acne' && (data.acne_uv_risk === undefined || (data.acne_uv_risk === false && !data.acne_value))) ||
+                                                (activeModule === 'lifting' && !data.lifting_type)
+                                            }
+                                        >
+                                            {t('analyze_button')} <Sparkles className="ml-2" />
+                                        </Button>
+                                    </div>
+                                </motion.div>
+                            )}
 
                             {/* STEP 4: ANALYZING */}
                             {step === 'analyzing' && (
@@ -377,6 +587,11 @@ export default function LightConsultationPage() {
                                                     <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Estimated Cost</p>
                                                     <span className="text-3xl font-black text-indigo-600 tracking-tight">{result.main.price}</span>
                                                 </div>
+                                                {result.package_info && (
+                                                    <span className="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-lg">
+                                                        {result.package_info}
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
                                     </motion.div>
@@ -405,7 +620,7 @@ export default function LightConsultationPage() {
                                                     <div className="flex items-center justify-between">
                                                         <span className="font-bold text-slate-700">{result.upsell.price}</span>
                                                         <Button size="sm" variant="outline" className="h-9 px-4 text-xs font-bold border-slate-200 hover:bg-slate-100 hover:text-slate-900">
-                                                            + 추가하기
+                                                            + ì¶ê°íê¸°
                                                         </Button>
                                                     </div>
                                                 </div>
@@ -421,7 +636,7 @@ export default function LightConsultationPage() {
                                         href={`/${locale}/consult/light`}
                                         className="block w-full text-center bg-slate-900 text-white font-bold text-lg py-5 rounded-2xl shadow-xl shadow-slate-200 hover:shadow-2xl hover:scale-[1.01] transition-all active:scale-[0.98]"
                                     >
-                                        예약 및 상담 신청하기
+                                        ìì½ ë° ìë´ ì ì²­íê¸°
                                     </motion.a>
                                 </motion.div>
                             )}
