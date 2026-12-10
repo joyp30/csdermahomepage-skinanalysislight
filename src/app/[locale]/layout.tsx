@@ -20,8 +20,19 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'Consultation App',
-  description: 'Dermatology consultation system',
+  metadataBase: new URL('https://ai.csderma.kr'),
+  title: '서울엔피부과의원 Skin Analysis System',
+  description: '서울엔피부과의원 AI 피부 분석 후 시술 추천 시스템',
+  alternates: {
+    canonical: './',
+    languages: {
+      ko: '/ko',
+      en: '/en',
+      zh: '/zh',
+      ja: '/ja',
+      'x-default': '/ko',
+    },
+  },
 };
 
 export default async function RootLayout({

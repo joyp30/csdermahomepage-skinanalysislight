@@ -1,7 +1,12 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { LayoutDashboard, Users, FileText, Settings, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+};
 
 export default function AdminLayout({
     children,
@@ -14,7 +19,7 @@ export default function AdminLayout({
             <aside className="w-64 bg-slate-900 text-white flex flex-col">
                 <div className="p-6">
                     <h1 className="text-xl font-bold tracking-tight">Staff Portal</h1>
-                    <p className="text-sm text-slate-400 mt-1">Seoul Dermatology</p>
+                    <p className="text-sm text-slate-400 mt-1">Seoul N Dermatologic Clinic</p>
                 </div>
 
                 <nav className="flex-1 px-4 space-y-2 py-4">
