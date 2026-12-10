@@ -1,8 +1,21 @@
 {
+    "Brand": {
+        "name": "ソウルエン皮膚科医院",
+        "app_name": "スマートコンサルト",
+        "guest_mode": "ゲストモード"
+    },
     "Index": {
-        "title": "アンチグラビティ・クリニックへようこそ",
+        "title": "ソウルエン皮膚科医院 Skin Analysis System",
+        "hero_description": "ソウルエン皮膚科医院のAI肌分析で、自分に合う施術の方向性とおすすめソリューションをすばやく確認できます。",
         "consultation_button": "カウンセリング開始",
-        "staff_button": "スタッフログイン"
+        "staff_button": "スタッフログイン",
+        "card_consultation_desc": "AIアンケートで肌分析を始めましょう。",
+        "mode_light_title": "Light Mode",
+        "mode_light_badge": "簡易相談",
+        "mode_light_desc": "約30秒で完了するAI肌分析",
+        "mode_full_title": "Full Mode",
+        "mode_full_badge": "精密相談",
+        "mode_full_desc": "医療チームと行う詳細分析"
     },
     "CheckIn": {
         "title": "ようこそ",

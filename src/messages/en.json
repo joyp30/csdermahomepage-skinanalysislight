@@ -1,12 +1,13 @@
 {
     "Brand": {
-        "name": "Seoul Dermatology",
+        "name": "Seoul N Dermatologic Clinic",
         "app_name": "Smart Consult",
         "guest_mode": "Guest Mode"
     },
     "Index": {
-        "title": "Welcome to AntiGravity Clinic",
+        "title": "Seoul N Dermatologic Clinic Skin Analysis System",
         "welcome": "Experience the future of dermatology with our AI-powered skin analysis system.",
+        "hero_description": "Use AI skin analysis at Seoul N Dermatologic Clinic to quickly find treatment directions and recommended solutions.",
         "start_button": "Start Consultation",
         "consultation_button": "Start Consultation",
         "staff_button": "Staff Login",
@@ -20,7 +21,13 @@
         "feature_analysis_title": "Real-time Analysis",
         "feature_analysis_desc": "Instant treatment plans",
         "feature_reports_title": "Detailed Reports",
-        "feature_reports_desc": "Comprehensive PDFs"
+        "feature_reports_desc": "Comprehensive PDFs",
+        "mode_light_title": "Light Mode",
+        "mode_light_badge": "Quick Consult",
+        "mode_light_desc": "AI skin analysis in about 30 seconds",
+        "mode_full_title": "Full Mode",
+        "mode_full_badge": "Premium",
+        "mode_full_desc": "In-depth analysis with the medical team"
     },
     "Questions": {
         "q1_concerns": {

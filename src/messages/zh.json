@@ -1,8 +1,21 @@
 {
+    "Brand": {
+        "name": "首尔恩皮肤科医院",
+        "app_name": "智能咨询",
+        "guest_mode": "访客模式"
+    },
     "Index": {
-        "title": "欢迎来到反重力诊所",
+        "title": "首尔恩皮肤科医院 Skin Analysis System",
+        "hero_description": "通过首尔恩皮肤科医院的AI皮肤分析，快速了解适合自己的治疗方向和推荐方案。",
         "consultation_button": "开始咨询",
-        "staff_button": "员工登录"
+        "staff_button": "员工登录",
+        "card_consultation_desc": "通过AI问卷开始皮肤分析。",
+        "mode_light_title": "Light Mode",
+        "mode_light_badge": "快捷咨询",
+        "mode_light_desc": "约30秒完成AI皮肤分析",
+        "mode_full_title": "Full Mode",
+        "mode_full_badge": "精密咨询",
+        "mode_full_desc": "与医疗团队一起进行深度分析"
     },
     "CheckIn": {
         "title": "欢迎",
